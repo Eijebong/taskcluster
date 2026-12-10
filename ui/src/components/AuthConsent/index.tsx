@@ -156,7 +156,9 @@ export default function AuthConsent({
             severity="warning"
             icon={false}
             sx={{ mt: 2, '& .MuiAlert-message': { flex: 1, minWidth: 0 } }}>
-            You're missing {missingScopes.length} of the requested scopes
+            {grantedScopes.length > 0
+              ? `You're missing ${missingScopes.length} of the requested scopes, the client will only get the scopes listed above`
+              : "You don't have any of the requested scopes, the client will be created without scopes"}
             <ScopeList scopes={missingScopes} />
           </Alert>
         )}

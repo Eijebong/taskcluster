@@ -85,9 +85,31 @@ describe('CliLogin', () => {
     renderCliLogin('http://localhost:1234');
 
     expect(
-      await screen.findByText("You're missing 1 of the requested scopes")
+      await screen.findByText(
+        "You're missing 1 of the requested scopes, the client will only get the scopes listed above"
+      )
     ).toBeTruthy();
     expect(screen.getByText('auth:create-client:*')).toBeTruthy();
+  });
+
+  it('warns when the client would get no scopes', async () => {
+    client.currentScopes.mockResolvedValue({ scopes: ['hooks:*'] });
+    renderCliLogin('http://localhost:1234');
+
+    expect(
+      await screen.findByText(
+        "You don't have any of the requested scopes, the client will be created without scopes"
+      )
+    ).toBeTruthy();
+    expect(screen.getByText(/^No scopes,/)).toBeTruthy();
+  });
+
+  it('does not warn when no requested scope is missing', async () => {
+    client.currentScopes.mockResolvedValue({ scopes: ['*'] });
+    renderCliLogin('http://localhost:1234');
+
+    expect(await screen.findByText(/^2 scopes,/)).toBeTruthy();
+    expect(screen.queryByText(/requested scopes/)).toBeNull();
   });
 
   it('creates the client and sends its credentials to the callback', async () => {
